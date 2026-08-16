@@ -1,0 +1,48 @@
+================================================================================
+ PASTE-IN FRAGMENT for the "I demand a trial." topic info
+================================================================================
+
+Where this goes:
+  Creation Kit -> Object Window -> Character -> Quest -> DialogueCrimeGuards
+  -> Dialogue Views tab -> the guard arrest view
+  -> your new topic "WT_DemandTrial" -> its topic info
+  -> "End" fragment box (the lower Papyrus Fragment box, labelled End).
+
+Paste EXACTLY this, and nothing else:
+
+--------------------------------------------------------------------------------
+Quest wtTrialQuest = Game.GetFormFromFile(0x00000D62, "WhiterunTrial.esp") as Quest
+if wtTrialQuest != None
+    (wtTrialQuest as WT_TrialControllerScript).RequestTrial(akSpeaker)
+endif
+--------------------------------------------------------------------------------
+
+YOU MUST CHANGE ONE NUMBER:
+
+  Replace 0x00000D62 with the real Form ID of YOUR WT_TrialControllerQuest.
+
+  How to find it:
+    1. Object Window -> Character -> Quest.
+    2. Find WT_TrialControllerQuest in the list.
+    3. Read the "Form ID" column. It looks like 01000D62 or FE000D62.
+    4. Throw away the first two characters (that is the load-order slot, which
+       changes on the player's machine) and keep the last six.
+       01000D62  ->  use 0x000D62
+       FE000D62  ->  use 0x000D62   (light plugin: keep the last six the same way)
+    5. Write it as 0x000D62 in the fragment.
+
+  Game.GetFormFromFile() re-attaches the correct load-order slot at runtime, so
+  this keeps working no matter where the mod sits in the load order. This is a
+  base-game Papyrus function - it does NOT need SKSE.
+
+Why a fragment and not a script property:
+  This topic info lives inside the vanilla DialogueCrimeGuards quest, so
+  GetOwningQuest() would return DialogueCrimeGuards, not our quest. The Topic
+  Info window has no property editor, so GetFormFromFile is the reliable
+  base-game way to reach across to our quest.
+
+Note on akSpeaker:
+  The Creation Kit automatically writes the line
+      Actor akSpeaker = akSpeakerRef as Actor
+  at the top of every generated dialogue fragment, so akSpeaker already exists.
+  Do not declare it yourself.
